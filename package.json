@@ -1,0 +1,43 @@
+{
+  "name": "film-studio",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Desktop photo color grading studio",
+  "main": "main.js",
+  "type": "commonjs",
+  "engines": { "node": ">=22.12" },
+  "scripts": {
+    "start": "electron .",
+    "dist:win": "electron-builder --win portable nsis --x64 --publish never",
+    "dist:portable": "electron-builder --win portable --x64 --publish never",
+    "dist:nsis": "electron-builder --win nsis --x64 --publish never",
+    "dist:mac": "electron-builder --mac dmg --publish never"
+  },
+  "devDependencies": {
+    "electron": "45.7.0",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "com.yingshi.filmstudio",
+    "productName": "Film Studio",
+    "asar": true,
+    "npmRebuild": false,
+    "directories": { "output": "dist" },
+    "files": ["main.js", "index.html", "studio.css", "sample.js", "grade.js", "studio.js", "assets/icon.svg", "assets/icon.png", "icon.ico"],
+    "win": {
+      "icon": "icon.ico",
+      "signAndEditExecutable": true,
+      "target": [
+        { "target": "portable", "arch": ["x64"] },
+        { "target": "nsis", "arch": ["x64"] }
+      ]
+    },
+    "portable": { "artifactName": "Film-Studio-${version}-portable-${arch}.${ext}" },
+    "nsis": { "artifactName": "Film-Studio-${version}-setup-${arch}.${ext}" },
+    "mac": {
+      "icon": "assets/icon.icns",
+      "target": "dmg",
+      "artifactName": "Film-Studio-${version}-${arch}.${ext}"
+    }
+  }
+}
