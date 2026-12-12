@@ -99,17 +99,9 @@
     buttons();
     status(file ? "正在读取照片…" : "正在载入" + sample.label + "样片…");
     try {
-      if (file && (/svg/i.test(file.type) || /\.svgz?$/i.test(file.name) ||
-          (file.type && !file.type.startsWith("image/")))) throw Error("不支持此文件，请选择 JPG、PNG 或浏览器可解码的位图。");
-      // Match raster signatures rather than trusting a filename or MIME label.
       if (file) {
-        const head = new Uint8Array(await file.slice(0, 16).arrayBuffer());
-        const sig = String.fromCharCode(...head);
-        const raster = sig.startsWith("\xff\xd8\xff") || sig.startsWith("\x89PNG\r\n\x1a\n") ||
-          /^(GIF8[79]a|BM|RIFF....WEBP|II\x2a\x00|MM\x00\x2a)/s.test(sig) || sig.slice(4, 8) === "ftyp";
-        if (!raster) throw Error("无法识别此位图，请选择 JPG 或 PNG。");
-      }
-      if (file) {
+        await ImageGuard.preflight(file);
+        if (id !== importId) return;
         if (!window.createImageBitmap) throw Error("此浏览器缺少位图解码功能，请使用新版浏览器。");
         try { decoded = await createImageBitmap(file, {imageOrientation:"from-image"}); }
         catch { throw Error("照片解码失败。请检查文件格式、文件大小或可用内存。"); }
@@ -123,8 +115,9 @@
             fetchSample(sample, signal),
             new Promise((_, reject) => signal.addEventListener("abort", () => reject(signal.reason), {once:true}))
           ]);
-        } catch {
+        } catch (error) {
           if (id !== importId) return;
+          if (current && error instanceof ImageGuard.GuardError) throw error;
           offline = true;
           decoded = testChart();
         } finally {
@@ -134,6 +127,7 @@
       }
       if (id !== importId) return;
       const image = decoded;
+      ImageGuard.checkDecoded(image);
       const w = image.width, h = image.height;
       const scale = Math.min(1, 1500 / Math.max(w, h));
       const {canvas, ctx} = surface(Math.max(1, Math.round(w * scale)), Math.max(1, Math.round(h * scale)));
@@ -156,7 +150,7 @@
       status(file ? "照片已载入，可继续拖入照片替换。" :
         offline ? sample.label + "网络加载失败 · 已显示 Canvas 测试图" : sample.label + "样片已就绪 · 可拖入照片替换");
     } catch (err) {
-      if (id === importId) status(err.name === "Error" ? err.message : limitMessage, true);
+      if (id === importId) status(err instanceof ImageGuard.GuardError || err.name === "Error" ? err.message : limitMessage, true);
     } finally {
       decoded?.close?.();
       if (id === importId) { importing = false; buttons(); sampleState(); }

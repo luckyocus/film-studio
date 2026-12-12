@@ -23,7 +23,7 @@
     "asar": true,
     "npmRebuild": false,
     "directories": { "output": "dist" },
-    "files": ["main.js", "index.html", "studio.css", "sample.js", "grade.js", "studio.js", "assets/icon.svg", "assets/icon.png", "icon.ico"],
+    "files": ["main.js", "index.html", "studio.css", "image-guard.js", "sample.js", "grade.js", "studio.js", "assets/icon.svg", "assets/icon.png", "icon.ico"],
     "win": {
       "icon": "icon.ico",
       "signAndEditExecutable": true,

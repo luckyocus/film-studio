@@ -12,9 +12,15 @@ async function fetchSample(sample, signal) {
     mode:"cors", credentials:"omit", referrerPolicy:"no-referrer", redirect:"error", signal
   });
   if (!response.ok) throw Error("样片不可用");
-  const bitmap = await createImageBitmap(await response.blob());
+  const blob = await ImageGuard.readSample(response, signal);
+  await ImageGuard.preflight(blob);
+  signal.throwIfAborted();
+  let bitmap;
+  try { bitmap = await createImageBitmap(blob, {imageOrientation:"from-image"}); }
+  catch { throw new ImageGuard.GuardError("DECODE", "样片解码失败。"); }
   try {
     signal.throwIfAborted();
+    ImageGuard.checkDecoded(bitmap);
     // Probe on a disposable surface before drawing into any shared canvas.
     const probe = document.createElement("canvas");
     probe.width = probe.height = 1;
